@@ -12,13 +12,16 @@ const sayHello = inngest.createFunction(
 );
 
 const makeReport = inngest.createFunction(
-    {id: 'make-report', triggers:[{ event: 'report/requested'}]},
+    {id: 'make-report', retries:2, triggers:[{ event: 'report/requested'}]},
     async({ event, step }) =>{
         const {id,topic} = event.data;
 
         await step.sleep('do-the-slow-work', '8s');
 
         await step.run('build-report', ()=>{
+            if (topic === 'fail'){
+                throw new Error('The report oven is broken!')
+            }
             const result = `Report about ${topic}`;
             reports.set(id, { id, topic, status: 'done', result });
             return result;
