@@ -29,4 +29,19 @@ const makeReport = inngest.createFunction(
     }
 );
 
-export const functions = [sayHello, makeReport];
+const heartbeat = inngest.createFunction(
+    {id: 'heartbeat', triggers: [{ cron: '* * * * *'}] },
+    async ({step}) => {
+        return await step.run('log-summary', ()=>{
+            const counts = { pending:0, done:0, failed:0};
+            for (const report of reports.values()){
+                counts[report.status] +=1;
+            }
+            const summary = `heartbeat: pending=${counts.pending} done=${counts.done} failed=${counts.failed}`;
+            console.log(summary);
+            return summary;
+        });
+    }
+);
+
+export const functions = [sayHello, makeReport, heartbeat];
